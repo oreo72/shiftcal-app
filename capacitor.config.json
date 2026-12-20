@@ -1,0 +1,17 @@
+{
+  "appId": "kr.shiftcal.app",
+  "appName": "근무달력",
+  "webDir": "www",
+  "android": {
+    "minWebViewVersion": 110,
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#f6f3ed", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": true, "style": "LIGHT" }
+  }
+}
