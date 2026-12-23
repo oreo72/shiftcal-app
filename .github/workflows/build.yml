@@ -13,17 +13,17 @@ jobs:
     env:
       HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
       - run: npm run sync
       - name: Debug APK (install on a phone to test)
         working-directory: android
         run: ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with: { name: shiftcal-debug-apk, path: android/app/build/outputs/apk/debug/*.apk }
       - name: Release AAB for Google Play (only when signing secrets are set)
         if: env.HAS_SIGNING == 'true'
@@ -37,14 +37,18 @@ jobs:
           echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
           ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks" ./gradlew bundleRelease
       - if: ${{ hashFiles('android/app/build/outputs/bundle/release/*.aab') != '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with: { name: shiftcal-release-aab, path: android/app/build/outputs/bundle/release/*.aab }
 
   ios:
+    # Only when run by hand (Actions > build > Run workflow) or for a v* tag:
+    # macOS runners are often busy, and the phone app uses the web version for now.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run sync

@@ -29,7 +29,7 @@ npm run ios        # Xcode 열기 (Mac)
 ```
 Capacitor CLI는 Node 24 이상이 필요해서 `node@24`를 devDependency로 넣어 뒀어요. npm 스크립트로 실행하면 자동으로 그걸 써요.
 
-GitHub에 올리면 `.github/workflows/build.yml`이 Android 테스트용 APK와 iOS 빌드 확인을 자동으로 해요.
+GitHub에 올리면 `.github/workflows/build.yml`이 Android 테스트용 APK를 자동으로 만들어요. iOS 빌드 확인은 Actions > build > Run workflow로 직접 돌리거나 v로 시작하는 태그를 올릴 때만 돌아요. `pages.yml`은 웹앱을 GitHub Pages에 배포해요.
 
 ---
 
