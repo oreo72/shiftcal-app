@@ -186,8 +186,14 @@ async function shareFile(name, text, mime, title) {
     await Share.share({ title, files: [r.uri], dialogTitle: title });
     return;
   }
+  // iPhone Safari / home-screen web app: open the share sheet with the file when it can.
+  const file = new File([text], name, { type: mime });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title }); return; }
+    catch (e) { if (e && e.name === 'AbortError') throw new Error('cancel'); }
+  }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+  a.href = URL.createObjectURL(file);
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -310,5 +316,10 @@ if (NATIVE) {
   $('ver').textContent = '근무달력 ' + VERSION;
   applyFs(); applySkin(); renderDday(); render(); memoState('');
   if (NATIVE) SplashScreen.hide().catch(() => {});
+  else {
+    // Web app: work offline, and ask the browser not to clear this site's data.
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  }
   if (!stored) { await save(); $('welcome').hidden = false; openSettings(); }
 })();
